@@ -138,11 +138,13 @@ jobs:
       - name: Publish release with gh CLI
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
           gh release create "$TAG" dist/* \
+            --repo "$GH_REPO" \
             --verify-tag \
             --title "khinne-rs $TAG" \
             --generate-notes
