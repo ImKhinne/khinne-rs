@@ -1,0 +1,20 @@
+[package]
+name = "khinne-plugins"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Built-in core plugins for Khinne, registered at compile time."
+
+[features]
+default = ["plugins-core"]
+plugins-core = []
+dev-tools = []
+
+[dependencies]
+khinne-macros.workspace = true
+khinne-plugin-api.workspace = true
+khinne-types.workspace = true
+linkme.workspace = true

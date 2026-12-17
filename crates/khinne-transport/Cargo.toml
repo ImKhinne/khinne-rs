@@ -1,0 +1,22 @@
+[package]
+name = "khinne-transport"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Transport abstraction and offline mock adapter for Khinne."
+
+[features]
+default = []
+# Live WhatsApp transport. Off by default: the upstream Rust adapter API has
+# not been verified against a pinned release, so only a documented stub ships.
+wa-live = []
+
+[dependencies]
+khinne-types.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt"] }

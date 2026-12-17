@@ -1,0 +1,17 @@
+# Khinne runtime configuration. Copy to config.toml and edit locally.
+
+[bot]
+prefix = "!"
+owner = []
+locale = "id"
+maintenance = false
+
+[limits]
+memory_guard_mb = 256
+rate_limit_per_min = 30
+plugin_timeout_ms = 5000
+dedup_capacity = 2048
+
+[store]
+data_path = "data/khinne.json"
+session_path = "data/session.json"

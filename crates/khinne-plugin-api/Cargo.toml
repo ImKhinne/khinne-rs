@@ -1,0 +1,15 @@
+[package]
+name = "khinne-plugin-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Plugin trait, metadata, i18n and compile-time registry for Khinne."
+
+[dependencies]
+khinne-types.workspace = true
+linkme.workspace = true
+thiserror.workspace = true
+toml.workspace = true

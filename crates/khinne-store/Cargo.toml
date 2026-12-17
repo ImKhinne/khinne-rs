@@ -1,0 +1,19 @@
+[package]
+name = "khinne-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Session and data storage traits plus in-memory and JSON adapters for Khinne."
+
+[features]
+default = []
+# Reserved for a future Turso/libSQL snapshot mirror. The adapter is a
+# documented stub until the upstream API is pinned and verified.
+turso = []
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true

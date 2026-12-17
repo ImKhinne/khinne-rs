@@ -1,0 +1,34 @@
+[package]
+name = "khinne-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Khinne multi-device WhatsApp bot engine binary."
+
+[[bin]]
+name = "khinne"
+path = "src/main.rs"
+
+[features]
+default = ["plugins-core"]
+# Enables the live WhatsApp adapter. The adapter is currently a verified stub.
+wa-live = ["khinne-transport/wa-live"]
+dev-tools = ["khinne-plugins/dev-tools"]
+plugins-core = ["khinne-plugins/plugins-core"]
+
+[dependencies]
+anyhow.workspace = true
+khinne-config.workspace = true
+khinne-plugin-api.workspace = true
+khinne-plugins.workspace = true
+khinne-router.workspace = true
+khinne-store.workspace = true
+khinne-transport.workspace = true
+khinne-types.workspace = true
+qrcode.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

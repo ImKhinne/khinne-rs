@@ -1,0 +1,16 @@
+{
+  "name": "khinne-rs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clean-room Rust Multi-Device WhatsApp bot engine by Khinne (ImKhinne).",
+  "license": "Apache-2.0",
+  "author": "Khinne (ImKhinne)",
+  "scripts": {
+    "test": "node --test launcher.test.mjs",
+    "check:license": "node scripts/check-license.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

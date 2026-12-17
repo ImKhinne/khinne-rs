@@ -1,0 +1,23 @@
+[package]
+name = "khinne-router"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Message routing pipeline with dedup, rate limits, gates and panic isolation."
+
+[dependencies]
+futures-util.workspace = true
+khinne-config.workspace = true
+khinne-plugin-api.workspace = true
+khinne-transport.workspace = true
+khinne-types.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+khinne-macros.workspace = true
+linkme.workspace = true

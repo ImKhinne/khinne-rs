@@ -1,0 +1,58 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/khinne-types",
+    "crates/khinne-config",
+    "crates/khinne-store",
+    "crates/khinne-plugin-api",
+    "crates/khinne-macros",
+    "crates/khinne-transport",
+    "crates/khinne-router",
+    "crates/khinne-plugins",
+    "crates/khinne-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+authors = ["Khinne (ImKhinne)"]
+license = "Apache-2.0"
+repository = "https://github.com/ImKhinne/khinne-rs"
+
+[workspace.dependencies]
+khinne-types = { path = "crates/khinne-types" }
+khinne-config = { path = "crates/khinne-config" }
+khinne-store = { path = "crates/khinne-store" }
+khinne-plugin-api = { path = "crates/khinne-plugin-api" }
+khinne-macros = { path = "crates/khinne-macros" }
+khinne-transport = { path = "crates/khinne-transport" }
+khinne-router = { path = "crates/khinne-router" }
+khinne-plugins = { path = "crates/khinne-plugins" }
+
+anyhow = "1.0.105"
+futures-util = "0.3.34"
+linkme = "0.3.40"
+proc-macro2 = "1.0.107"
+qrcode = { version = "0.15.0", default-features = false }
+quote = "1.0.47"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+syn = { version = "2.0", features = ["full"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+toml = "1.2.3"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt"] }
+
+# `panic = "unwind"` is mandatory: the router isolates plugin panics with
+# `FutureExt::catch_unwind`. Switching to "abort" would take the whole bot down.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+[profile.dev]
+panic = "unwind"

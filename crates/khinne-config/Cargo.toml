@@ -1,0 +1,15 @@
+[package]
+name = "khinne-config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Strict configuration loading, validation and secret redaction for Khinne."
+
+[dependencies]
+khinne-types.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true

@@ -1,0 +1,148 @@
+name: release
+
+# Least privilege by default. Only the `release` job may write repository contents;
+# builds and checks run with read-only tokens.
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout@v4 is the current widely used stable major.
+      - uses: actions/checkout@v4
+      # actions/setup-node@v4 matches the launcher's Node 18+ baseline and is
+      # the current stable major of the official Node setup action.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # dtolnay/rust-toolchain tracks the official stable channel; it is the
+      # de-facto standard Rust toolchain action and needs no pinned rustup script.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Launcher syntax check
+        run: node --check launcher.mjs
+      - name: Launcher tests (zero dependency)
+        run: node --test launcher.test.mjs
+      - name: License consistency
+        run: node scripts/check-license.mjs
+      - name: Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Rust clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Rust tests
+        run: cargo test --workspace --locked
+
+  build:
+    name: build (${{ matrix.target }})
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            # Standard x86_64 hosted runner; musl-tools supplies musl-gcc.
+            runner: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            # GitHub-hosted ARM64 runner (official public preview/GA label) builds
+            # natively, avoiding cross-linker fragility for fully static musl.
+            runner: ubuntu-24.04-arm
+    env:
+      # musl-gcc drives static musl linking for the active matrix target.
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+    steps:
+      - uses: actions/checkout@v4
+      # musl-tools is the Ubuntu-packaged musl C toolchain; no third-party
+      # cross-compiler download is required on either native runner.
+      - name: Install musl toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build static release binary
+        run: cargo build --release --locked -p khinne-app --target "${{ matrix.target }}"
+      - name: Package binary and per-target checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          asset="khinne-${{ matrix.target }}"
+          cp "target/${{ matrix.target }}/release/khinne" "dist/$asset"
+          chmod 0755 "dist/$asset"
+          (cd dist && sha256sum "$asset" > "SHA256SUMS.${{ matrix.target }}")
+      - name: Smoke test x86_64 release binary
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="dist/khinne-x86_64-unknown-linux-musl"
+          test -x "$bin"
+          out="$("$bin" doctor --config config.example.toml)"
+          printf '%s\n' "$out"
+          # Guard against linkme plugin registration silently breaking under musl + LTO.
+          printf '%s\n' "$out" | grep -Eq '^\[OK  \] plugins: [1-9][0-9]* registered'
+      # actions/upload-artifact@v4 is the current stable major.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khinne-${{ matrix.target }}
+          path: |
+            dist/khinne-${{ matrix.target }}
+            dist/SHA256SUMS.${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # actions/download-artifact@v4 is the current stable major matching upload-artifact@v4.
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Assemble and verify SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          cat SHA256SUMS.* > SHA256SUMS
+          rm -f SHA256SUMS.*
+          sort -k2 SHA256SUMS -o SHA256SUMS
+          sha256sum -c SHA256SUMS
+          ls -l
+      - name: Publish release with gh CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" dist/* \
+            --verify-tag \
+            --title "khinne-rs $TAG" \
+            --generate-notes
