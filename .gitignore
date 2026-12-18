@@ -2,7 +2,8 @@
 **/*.rs.bk
 .env
 config.toml
-data/
+data/*
+!data/.gitkeep
 plugins/local/
 *.log
 khinne
