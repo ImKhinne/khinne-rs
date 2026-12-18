@@ -1,84 +1,76 @@
+<div align="center">
+
+<h1 align="center">khinne-rs</h1>
+
+<p><strong>Clean-room modular Rust WhatsApp bot engine with compile-time plugins,<br>panic-isolated routing, and a SHA-256 verified launcher.</strong></p>
+
 <p align="center">
-  <img src="assets/banner.svg" alt="khinne-rs" width="100%">
+  <a href="https://github.com/ImKhinne/khinne-rs/actions"><img src="https://img.shields.io/github/actions/workflow/status/ImKhinne/khinne-rs/release.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI&labelColor=0a192f&color=0077b6" alt="CI"></a>
+  <a href="https://github.com/ImKhinne/khinne-rs/releases"><img src="https://img.shields.io/github/v/release/ImKhinne/khinne-rs?style=flat&logo=github&logoColor=white&label=release&labelColor=0a192f&color=00b4d8" alt="release"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-023e8a?style=flat&logo=apache&logoColor=white&labelColor=0a192f" alt="Apache-2.0"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ImKhinne/khinne-rs/releases"><img src="https://img.shields.io/github/v/release/ImKhinne/khinne-rs?style=flat-square&labelColor=0a192f&color=0077b6" alt="Release"></a>
-  <a href="https://github.com/ImKhinne/khinne-rs/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/ImKhinne/khinne-rs/release.yml?style=flat-square&label=CI&labelColor=0a192f&color=00b4d8" alt="CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0077b6?style=flat-square&labelColor=0a192f" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/MSRV-1.80-00b4d8?style=flat-square&labelColor=0a192f" alt="MSRV 1.80">
-  <img src="https://img.shields.io/badge/targets-x86__64%20%7C%20aarch64%20musl-1f6feb?style=flat-square&labelColor=0a192f" alt="x86_64 | aarch64 musl">
+  <img src="https://img.shields.io/badge/linux-x86__64%20%7C%20aarch64%20static%20musl-335c67?style=flat&logo=linux&logoColor=white&labelColor=0a192f" alt="x86_64 | aarch64 static musl">
 </p>
 
 <p align="center">
-  <strong>English</strong> &#183; <a href="README.id.md">Bahasa Indonesia</a> &#183; <a href="https://github.com/ImKhinne/khinne-rs/releases">Releases</a> &#183; <a href="https://github.com/ImKhinne/khinne-rs/commits/main">Commits</a>
+  <img src="https://img.shields.io/badge/rust-1.80-0077b6?style=flat&logo=rust&logoColor=white&labelColor=0a192f" alt="Rust 1.80">
+  <img src="https://img.shields.io/badge/node-18%2B-0096c7?style=flat&logo=nodedotjs&logoColor=white&labelColor=0a192f" alt="Node.js 18+">
+  <img src="https://img.shields.io/badge/transport-mock%20%7C%20wa--live%20wip-0f766e?style=flat&logo=whatsapp&logoColor=white&labelColor=0a192f" alt="mock | wa-live wip">
 </p>
-
-`khinne-rs` is a clean-room Rust engine for a Multi-Device WhatsApp bot, authored by Khinne (ImKhinne) and licensed Apache-2.0. v0.1.0 ships the core router, compile-time plugin registry, config/i18n, CLI, storage adapters, and a zero-dependency Node launcher. The live WhatsApp adapter and SQLite/Turso stores are documented stubs; the engine runs and is tested offline against a mock transport.
-
-## Verified snapshot (v0.1.0)
-
-| Check | Result | Context |
-| --- | --- | --- |
-| Static ARM64 binary | 1.25 MiB | `aarch64-unknown-linux-musl`; native Termux ARM64, no `proot-distro` |
-| Static x86_64 binary | 1.42 MiB | `x86_64-unknown-linux-musl` |
-| Memory (`doctor`) | 1.1 MB RSS | v0.1.0 static ARM64 binary; local debug builds report higher |
-| Default plugins | 5 | `ping`, `menu`, `stats`, `owner`, `plugin-info`; `dev-tools` off |
-| Launcher | Node.js 18+, 0 npm deps | Pinned release, HTTPS, SHA-256, atomic install, rollback |
-| Rust tests | 37 passed | `cargo test --offline --workspace`; 35 unit + 2 doc |
-| Launcher tests | 13 passed | `node --test launcher.test.mjs` on this checkout |
-
-## Component status
-
-| Component | Status | Notes |
-| --- | --- | --- |
-| core and router | Ready | Types, config, plugin API, router, dedup, token buckets, gates, metrics. |
-| plugin registry | Ready | `linkme` compile-time registration; 5 default plugins; `panic-test` behind `dev-tools`. |
-| config and i18n | Ready | TOML validation, env overrides, `ConfigWatcher`, redaction, `locales/{en,id}.toml`. |
-| store | Partial | In-memory and JSON file adapters work. `SqliteDataStore` and `TursoMirror` (`turso`) are skeletons. |
-| transport | Partial | `MockTransport` works offline. `WaLiveTransport` (`wa-live`) is a documented stub. |
-| CLI | Ready | `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`, `version`, `help`. |
-| launcher.mjs | Ready | Node.js 18+, zero npm deps, pinned release, SHA-256, atomic install, `.bak` rollback. |
-| release.yml | Configured | `check`, musl `build` for x86_64/aarch64, tag-triggered `release`. |
-
-## Architecture
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="khinne-rs crate architecture" width="100%">
+  <img src="https://img.shields.io/badge/plugins-5%20default-1d4ed8?style=flat&logo=rust&logoColor=white&labelColor=0a192f" alt="5 default plugins">
+  <img src="https://img.shields.io/badge/locales-id%20%7C%20en-00b4d8?style=flat&logo=googletranslate&logoColor=white&labelColor=0a192f" alt="id | en">
 </p>
 
-| Crate | Role |
+<p align="center">
+  <a href="#quick-start">Quick Start</a> &middot;
+  <a href="#how-it-works">How It Works</a> &middot;
+  <a href="#termux">Termux</a> &middot;
+  <a href="#structure">Structure</a> &middot;
+  <a href="#plugins">Plugins</a> &middot;
+  <a href="#config">Config</a> &middot;
+  <a href="#build">Build</a>
+</p>
+
+<p align="center">
+  <strong>English</strong> &middot; <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+</div>
+
+---
+
+## Overview
+
+`khinne-rs` is a clean-room WhatsApp bot engine written from scratch by Khinne (ImKhinne) under Apache-2.0. Every command is compiled into one static `musl` binary through a compile-time registry: `aarch64` is 1.25 MiB, `x86_64` is 1.42 MiB. The router runs each plugin inside panic isolation and a timeout, so one bad command cannot stop the process.
+
+The repository never commits compiled binaries. `launcher.mjs` (Node.js 18+, zero npm dependencies) downloads the official release binary from GitHub Releases, verifies `SHA256SUMS` over HTTPS, installs it atomically, and rolls back if a fresh binary exits early. In v0.1.0 the core engine, router, plugins, CLI, and launcher work offline; the live `wa-live` transport and SQLite/Turso persistence are still documented stubs for the next stage.
+
+| **Compile-Time Plugin Registry** | **Zero-Toolchain Launcher** |
 | --- | --- |
-| `khinne-types` | Typed IDs, `IncomingEvent`, `Reply`, `Button`, `Permission`, `ChatScope`, `Locale`. |
-| `khinne-config` | TOML load/validate, env overrides, `ConfigWatcher`, redaction helpers. |
-| `khinne-store` | Session/data traits; memory and JSON adapters; SQLite/Turso stubs. |
-| `khinne-plugin-api` | `Ctx`, `I18n`, `PluginMeta`, `Plugin`, `ControlPlane`, `linkme` registry, RSS/metrics. |
-| `khinne-macros` | `#[khinne_plugin(...)]` compile-time validation and registration. |
-| `khinne-transport` | `BotTransport`; `MockTransport`; `wa-live` stub. |
-| `khinne-router` | Dedup, token buckets, permission/scope/cooldown/energy gates, maintenance, panic isolation, timeout, metrics. |
-| `khinne-plugins` | Core plugins `ping`, `menu`, `stats`, `owner`, `plugin-info`; opt-in `panic-test`. |
-| `khinne-app` | Binary `khinne`; `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`. |
+| Plugins are linked into the binary with `linkme`; there is no runtime directory scan or dynamic loading. | `launcher.mjs` uses Node.js 18+ and zero npm dependencies to fetch, verify, and run the pinned release. |
+| **Panic-Isolated Router** | **Native Termux ARM64** |
+| Each plugin runs under `catch_unwind` and `tokio::time::timeout`, so a panic or hang stays contained. | The `aarch64-unknown-linux-musl` binary is 1.25 MiB and reports 1.1 MB RSS under `doctor`; it runs natively in Termux. |
 
-- `#![forbid(unsafe_code)]` is present in `khinne-types`, `khinne-config` (`lib.rs` and `redact.rs`), `khinne-store`, `khinne-plugin-api`, `khinne-transport`, `khinne-router`, and `khinne-plugins`. `khinne-macros` and `khinne-app` do not carry the attribute.
-- The router wraps each plugin future with `AssertUnwindSafe(future).catch_unwind()` and `tokio::time::timeout`. The release profile keeps `panic = "unwind"`.
-- `#[khinne_plugin(...)]` registers factories into `PLUGIN_REGISTRY` through `linkme`. There is no runtime directory scan or dynamic loading.
+## Quick Start
 
-## Quick start
-
-### Release binary
-
-Use a repository checkout so `config.example.toml` and `locales/` are present.
+Run a release binary from a repository checkout so `config.example.toml` and `locales/` are present.
 
 ```sh
-BASE=https://github.com/ImKhinne/khinne-rs/releases/download/v0.1.0
+GH=https://github.com/ImKhinne/khinne-rs
+BASE="$GH/releases/download/v0.1.0"
 curl -LO "$BASE/SHA256SUMS"
 curl -LO "$BASE/khinne-aarch64-unknown-linux-musl"
 sha256sum -c SHA256SUMS --ignore-missing
 chmod +x khinne-aarch64-unknown-linux-musl
-./khinne-aarch64-unknown-linux-musl doctor --config config.example.toml
+./khinne-aarch64-unknown-linux-musl doctor \
+  --config config.example.toml
 ```
 
-Replace `aarch64-unknown-linux-musl` with `x86_64-unknown-linux-musl` on x86_64. The `doctor` output looks like this:
+Use `x86_64-unknown-linux-musl` instead of `aarch64-unknown-linux-musl` on x86_64. `doctor` prints:
 
 ```text
 [OK  ] config: config.example.toml loaded and validated
@@ -92,36 +84,113 @@ Replace `aarch64-unknown-linux-musl` with `x86_64-unknown-linux-musl` on x86_64.
 all checks passed
 ```
 
-### Build and launcher
+Or let the launcher fetch the pinned release, check `SHA256SUMS`, and cache it under `~/.cache/khinne-rs`:
 
 ```sh
-cargo run -q -p khinne-app -- doctor --config config.example.toml
-cargo run -q -p khinne-app -- pair-qr
-cargo run -q -p khinne-app -- new-plugin tools hello
-KHINNE_BIN=target/debug/khinne node launcher.mjs doctor --config config.example.toml
-cargo test --workspace
-node --test launcher.test.mjs
+node launcher.mjs doctor --config config.example.toml
 ```
 
-`launcher.mjs` accepts `process.platform === 'linux'` only. Termux reports `android`, so use `KHINNE_BIN` there or run the launcher on a Linux host. The first launcher download reads the pinned release (default `0.1.0`) and `SHA256SUMS` from `https://github.com/ImKhinne/khinne-rs/releases/download/v0.1.0/`, verifies the digest, and installs under `~/.cache/khinne-rs/<target>/<version>/khinne`.
+For a local debug build, point the launcher at the binary:
 
-## Configuration and CLI
+```sh
+cargo build -p khinne-app
+KHINNE_BIN=target/debug/khinne node launcher.mjs doctor \
+  --config config.example.toml
+```
 
-`khinne <command> [--config <path>]`
+## How It Works
 
-| Command | Purpose |
+```text
+event -> transport -> router
+      -> dedup -> rate limit -> gates
+      -> plugin (catch_unwind + timeout)
+      -> metrics -> reply
+```
+
+<p align="center"><img src="assets/architecture.svg" alt="khinne-rs architecture" width="100%"></p>
+
+- `#![forbid(unsafe_code)]` is set in `khinne-types`, `khinne-config`, `khinne-store`, `khinne-plugin-api`, `khinne-transport`, `khinne-router`, and `khinne-plugins`. `khinne-macros` and `khinne-app` do not carry it.
+- The release profile keeps `panic = "unwind"`; the router wraps each plugin future with `AssertUnwindSafe(...).catch_unwind()` and `tokio::time::timeout`.
+- `#[khinne_plugin(...)]` registers factories into `PLUGIN_REGISTRY` through `linkme`, with no runtime scan and no dynamic library loading.
+
+## Termux
+
+The static ARM64 build runs natively on Termux without `proot-distro`. Copy the `khinne-aarch64-unknown-linux-musl` binary and run it from a checkout:
+
+```sh
+chmod +x khinne-aarch64-unknown-linux-musl
+./khinne-aarch64-unknown-linux-musl doctor \
+  --config config.example.toml
+```
+
+The v0.1.0 ARM64 binary is 1.25 MiB and reports 1.1 MB RSS during `doctor`. `launcher.mjs` checks `process.platform === 'linux'`; Termux reports `android`, so the launcher rejects it there. Use `KHINNE_BIN` with the native binary, or run the launcher on a Linux host.
+
+## Structure
+
+```text
+khinne-rs/
+├── assets/                  architecture.svg, banner.svg
+├── crates/                  9 workspace crates
+├── locales/                 en.toml, id.toml
+├── scripts/                 check-license.mjs
+├── .github/workflows/       release.yml
+├── data/                    .gitkeep (runtime JSON lives here)
+├── docs/ lib/ native/       .gitkeep placeholders
+├── plugin/ src/ test/       .gitkeep placeholders
+├── tests/ vendor/           .gitkeep placeholders
+├── .githooks/               .gitkeep
+├── plugins/        empty scaffold; new-plugin output
+├── Cargo.toml Cargo.lock
+├── launcher.mjs
+├── config.example.toml
+├── .env.example
+├── LICENSE
+├── THIRD_PARTY_NOTICES.md
+├── README.md
+└── README.id.md
+```
+
+Folders with `.gitkeep` are scaffolding only; no code ships there yet. `plugins/` is created on demand by `khinne new-plugin`.
+
+| Crate | Role |
 | --- | --- |
-| `run` | Boot the router and wait for SIGINT/SIGTERM. |
-| `doctor` | Validate config, locales, license, notices, store, transport, plugins, memory. |
-| `pair-code <phone>` | Request a pairing code from the active transport. Mock until `wa-live` is implemented. |
-| `pair-qr` | Request a QR payload and render it as Unicode blocks. |
-| `new-plugin <category> <name>` | Scaffold `plugins/<category>/<name>.rs`. |
-| `version`, `help` | Print version or usage. |
+| `khinne-types` | Typed IDs, `IncomingEvent`, `Reply`, `Permission`, `ChatScope`, `Locale`. |
+| `khinne-config` | Strict TOML load and validation, env overrides, `ConfigWatcher`, redaction. |
+| `khinne-store` | Session/data traits; in-memory and JSON adapters; SQLite/Turso stubs. |
+| `khinne-plugin-api` | `Ctx`, `I18n`, `PluginMeta`, `Plugin`, `ControlPlane`, `linkme` registry. |
+| `khinne-macros` | `#[khinne_plugin(...)]` compile-time validation and registration. |
+| `khinne-transport` | `BotTransport`; `MockTransport`; `wa-live` stub. |
+| `khinne-router` | Dedup, rate limits, permission/scope/cooldown/energy gates, panic isolation, timeout. |
+| `khinne-plugins` | Core plugins plus opt-in `panic-test`. |
+| `khinne-app` | Binary `khinne`; `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`. |
 
-Config path comes from `--config` or `KHINNE_CONFIG`, default `config.toml`. Locales come from `KHINNE_LOCALES`, default `locales`. Scalar env overrides: `KHINNE_PREFIX`, `KHINNE_OWNER`, `KHINNE_LOCALE`, `KHINNE_MAINTENANCE`, `KHINNE_MEMORY_GUARD_MB`, `KHINNE_RATE_LIMIT_PER_MIN`, `KHINNE_PLUGIN_TIMEOUT_MS`.
+## Plugins
+
+The default build (`plugins-core`) links five commands:
+
+| Command | Aliases | Category | Permission |
+| --- | --- | --- | --- |
+| `ping` | `p` | core | user |
+| `menu` | `help`, `m` | core | user |
+| `stats` | `stat` | core | user |
+| `owner` | `ow` | core | owner |
+| `plugin-info` | `pi`, `info` | core | user |
+
+`panic-test` (`pt`, category `dev`, permission `owner`) is gated behind the `dev-tools` feature and panics on purpose to prove isolation:
+
+```sh
+cargo run -p khinne-app --features dev-tools -- \
+  doctor --config config.example.toml
+```
+
+## Config
+
+`khinne <command> [--config <path>]`. The path comes from `--config`, then `KHINNE_CONFIG`, then `config.toml`. Locales come from `KHINNE_LOCALES` (default `locales`).
+
+Scalar env overrides: `KHINNE_PREFIX`, `KHINNE_OWNER` (comma-separated), `KHINNE_LOCALE`, `KHINNE_MAINTENANCE`, `KHINNE_MEMORY_GUARD_MB`, `KHINNE_RATE_LIMIT_PER_MIN`, `KHINNE_PLUGIN_TIMEOUT_MS`. `.env.example` is a template; export the values in your shell, because the binary does not load `.env` by itself.
 
 <details>
-<summary><code>config.example.toml</code></summary>
+<summary>Full config.example.toml</summary>
 
 ```toml
 # Khinne runtime configuration. Copy to config.toml and edit locally.
@@ -145,14 +214,27 @@ session_path = "data/session.json"
 
 </details>
 
-## Security and license
+Launcher variables: `KHINNE_VERSION` (default `0.1.0`), `KHINNE_REPO` (`ImKhinne/khinne-rs`), `KHINNE_AUTO_UPDATE` (`false`), `KHINNE_CACHE_DIR` (`~/.cache/khinne-rs`), `KHINNE_BIN`, and `KHINNE_FAST_FAIL_MS` (`1500`).
 
-`launcher.mjs` accepts HTTPS GitHub release URLs only. Redirects are limited to `github.com`, `objects.githubusercontent.com`, and `release-assets.githubusercontent.com`. `SHA256SUMS` entries must match `<64-hex>  <filename>`, digest comparison uses `crypto.timingSafeEqual`, installs are atomic (`.tmp` then rename), and an existing binary is kept as `.bak` for rollback. `SIGINT` and `SIGTERM` are forwarded to the child.
+## Build
 
-Launcher variables: `KHINNE_VERSION` (default `0.1.0`), `KHINNE_AUTO_UPDATE` (`false`), `KHINNE_REPO` (`ImKhinne/khinne-rs`), `KHINNE_CACHE_DIR` (`~/.cache/khinne-rs`), `KHINNE_BIN`, and `KHINNE_FAST_FAIL_MS` (`1500`).
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+node --check launcher.mjs
+node --test launcher.test.mjs
+```
 
-Licensed under Apache-2.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+`.github/workflows/release.yml` runs those checks, then builds static `musl` binaries for both targets with `musl-gcc`:
+
+```sh
+cargo build --release --locked -p khinne-app \
+  --target x86_64-unknown-linux-musl
+cargo build --release --locked -p khinne-app \
+  --target aarch64-unknown-linux-musl
+```
 
 ---
 
-Authored by [Khinne (ImKhinne)](https://github.com/ImKhinne) &#183; [Apache-2.0](LICENSE) &#183; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+Authored by Khinne (ImKhinne) &middot; [Apache-2.0](LICENSE) &middot; [Third-Party Notices](THIRD_PARTY_NOTICES.md)

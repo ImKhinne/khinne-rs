@@ -1,84 +1,76 @@
+<div align="center">
+
+<h1 align="center">khinne-rs</h1>
+
+<p><strong>Engine bot WhatsApp Rust modular clean-room dengan plugin compile-time,<br>routing terisolasi panic, dan launcher terverifikasi SHA-256.</strong></p>
+
 <p align="center">
-  <img src="assets/banner.svg" alt="khinne-rs" width="100%">
+  <a href="https://github.com/ImKhinne/khinne-rs/actions"><img src="https://img.shields.io/github/actions/workflow/status/ImKhinne/khinne-rs/release.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI&labelColor=0a192f&color=0077b6" alt="CI"></a>
+  <a href="https://github.com/ImKhinne/khinne-rs/releases"><img src="https://img.shields.io/github/v/release/ImKhinne/khinne-rs?style=flat&logo=github&logoColor=white&label=release&labelColor=0a192f&color=00b4d8" alt="rilis"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-023e8a?style=flat&logo=apache&logoColor=white&labelColor=0a192f" alt="Apache-2.0"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ImKhinne/khinne-rs/releases"><img src="https://img.shields.io/github/v/release/ImKhinne/khinne-rs?style=flat-square&labelColor=0a192f&color=0077b6" alt="Rilis"></a>
-  <a href="https://github.com/ImKhinne/khinne-rs/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/ImKhinne/khinne-rs/release.yml?style=flat-square&label=CI&labelColor=0a192f&color=00b4d8" alt="CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0077b6?style=flat-square&labelColor=0a192f" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/MSRV-1.80-00b4d8?style=flat-square&labelColor=0a192f" alt="MSRV 1.80">
-  <img src="https://img.shields.io/badge/targets-x86__64%20%7C%20aarch64%20musl-1f6feb?style=flat-square&labelColor=0a192f" alt="x86_64 | aarch64 musl">
+  <img src="https://img.shields.io/badge/linux-x86__64%20%7C%20aarch64%20static%20musl-335c67?style=flat&logo=linux&logoColor=white&labelColor=0a192f" alt="x86_64 | aarch64 static musl">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> &#183; <strong>Bahasa Indonesia</strong> &#183; <a href="https://github.com/ImKhinne/khinne-rs/releases">Rilis</a> &#183; <a href="https://github.com/ImKhinne/khinne-rs/commits/main">Commit</a>
+  <img src="https://img.shields.io/badge/rust-1.80-0077b6?style=flat&logo=rust&logoColor=white&labelColor=0a192f" alt="Rust 1.80">
+  <img src="https://img.shields.io/badge/node-18%2B-0096c7?style=flat&logo=nodedotjs&logoColor=white&labelColor=0a192f" alt="Node.js 18+">
+  <img src="https://img.shields.io/badge/transport-mock%20%7C%20wa--live%20wip-0f766e?style=flat&logo=whatsapp&logoColor=white&labelColor=0a192f" alt="mock | wa-live wip">
 </p>
-
-`khinne-rs` adalah engine bot WhatsApp Multi-Device berbasis Rust dengan pendekatan clean-room, ditulis oleh Khinne (ImKhinne) dan dirilis dengan lisensi Apache-2.0. v0.1.0 sudah membawa router inti, registry plugin compile-time, config/i18n, CLI, adapter penyimpanan, dan launcher Node tanpa dependensi. Adapter WhatsApp live serta store SQLite/Turso masih berupa stub terdokumentasi; engine berjalan dan diuji offline lewat transport mock.
-
-## Ringkasan terverifikasi (v0.1.0)
-
-| Pemeriksaan | Hasil | Konteks |
-| --- | --- | --- |
-| Binary statis ARM64 | 1.25 MiB | `aarch64-unknown-linux-musl`; native di Termux ARM64, tanpa `proot-distro` |
-| Binary statis x86_64 | 1.42 MiB | `x86_64-unknown-linux-musl` |
-| Memori (`doctor`) | 1.1 MB RSS | binary statis ARM64 v0.1.0; build debug lokal lebih tinggi |
-| Plugin default | 5 | `ping`, `menu`, `stats`, `owner`, `plugin-info`; `dev-tools` mati |
-| Launcher | Node.js 18+, 0 dependensi npm | rilis ter-pin, HTTPS, SHA-256, instalasi atomik, rollback |
-| Tes Rust | 37 lulus | `cargo test --offline --workspace`; 35 unit + 2 doc |
-| Tes launcher | 13 lulus | `node --test launcher.test.mjs` di checkout ini |
-
-## Status komponen
-
-| Komponen | Status | Catatan |
-| --- | --- | --- |
-| inti dan router | Siap | Types, config, plugin API, router, dedup, token bucket, gate, metrik. |
-| registry plugin | Siap | Registrasi compile-time `linkme`; 5 plugin default; `panic-test` di balik `dev-tools`. |
-| config dan i18n | Siap | Validasi TOML, override env, `ConfigWatcher`, redaksi, `locales/{en,id}.toml`. |
-| store | Sebagian | Adapter in-memory dan file JSON berfungsi. `SqliteDataStore` dan `TursoMirror` (`turso`) masih skeleton. |
-| transport | Sebagian | `MockTransport` berfungsi offline. `WaLiveTransport` (`wa-live`) masih stub terdokumentasi. |
-| CLI | Siap | `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`, `version`, `help`. |
-| launcher.mjs | Siap | Node.js 18+, tanpa dependensi npm, rilis ter-pin, SHA-256, instalasi atomik, rollback `.bak`. |
-| release.yml | Terkonfigurasi | `check`, `build` musl untuk x86_64/aarch64, `release` saat tag. |
-
-## Arsitektur
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="arsitektur crate khinne-rs" width="100%">
+  <img src="https://img.shields.io/badge/plugins-5%20default-1d4ed8?style=flat&logo=rust&logoColor=white&labelColor=0a192f" alt="5 plugin default">
+  <img src="https://img.shields.io/badge/locales-id%20%7C%20en-00b4d8?style=flat&logo=googletranslate&logoColor=white&labelColor=0a192f" alt="id | en">
 </p>
 
-| Crate | Peran |
+<p align="center">
+  <a href="#mulai-cepat">Mulai Cepat</a> &middot;
+  <a href="#cara-kerja">Cara Kerja</a> &middot;
+  <a href="#termux">Termux</a> &middot;
+  <a href="#struktur">Struktur</a> &middot;
+  <a href="#plugin">Plugin</a> &middot;
+  <a href="#konfigurasi">Konfigurasi</a> &middot;
+  <a href="#build">Build</a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> &middot; <strong>Bahasa Indonesia</strong>
+</p>
+
+</div>
+
+---
+
+## Ikhtisar
+
+`khinne-rs` adalah engine bot WhatsApp yang ditulis dari nol oleh Khinne (ImKhinne) dengan lisensi Apache-2.0. Semua command dikompilasi ke satu binary statis `musl` lewat registry compile-time: `aarch64` berukuran 1.25 MiB, `x86_64` 1.42 MiB. Router menjalankan tiap plugin di dalam isolasi panic dan timeout, jadi satu command bermasalah tidak bisa mematikan proses.
+
+Repo ini tidak pernah menyimpan binary hasil kompilasi. `launcher.mjs` (Node.js 18+, tanpa dependensi npm) mengunduh binary rilis resmi dari GitHub Releases, memverifikasi `SHA256SUMS` lewat HTTPS, memasangnya secara atomik, dan rollback kalau binary baru langsung gagal. Di v0.1.0, core engine, router, plugin, CLI, dan launcher sudah jalan offline; transport `wa-live` serta persistensi SQLite/Turso masih berupa stub terdokumentasi untuk tahap berikutnya.
+
+| **Registry Plugin Compile-Time** | **Launcher Tanpa Toolchain** |
 | --- | --- |
-| `khinne-types` | ID bertipe, `IncomingEvent`, `Reply`, `Button`, `Permission`, `ChatScope`, `Locale`. |
-| `khinne-config` | Muat/validasi TOML, override env, `ConfigWatcher`, helper redaksi. |
-| `khinne-store` | Trait session/data; adapter memory dan JSON; stub SQLite/Turso. |
-| `khinne-plugin-api` | `Ctx`, `I18n`, `PluginMeta`, `Plugin`, `ControlPlane`, registry `linkme`, RSS/metrik. |
-| `khinne-macros` | Validasi dan registrasi compile-time `#[khinne_plugin(...)]`. |
-| `khinne-transport` | `BotTransport`; `MockTransport`; stub `wa-live`. |
-| `khinne-router` | Dedup, token bucket, gate permission/scope/cooldown/energy, maintenance, isolasi panic, timeout, metrik. |
-| `khinne-plugins` | Plugin inti `ping`, `menu`, `stats`, `owner`, `plugin-info`; `panic-test` opsional. |
-| `khinne-app` | Binary `khinne`; `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`. |
+| Plugin ditautkan ke binary lewat `linkme`; tidak ada pemindaian direktori saat runtime dan tidak ada dynamic loading. | `launcher.mjs` memakai Node.js 18+ tanpa dependensi npm untuk mengambil, memverifikasi, dan menjalankan rilis yang di-pin. |
+| **Router Terisolasi Panic** | **Termux ARM64 Native** |
+| Tiap plugin berjalan di bawah `catch_unwind` dan `tokio::time::timeout`, jadi panic atau hang tetap terkurung. | Binary `aarch64-unknown-linux-musl` berukuran 1.25 MiB dan mencatat 1.1 MB RSS saat `doctor`; jalan native di Termux. |
 
-- `#![forbid(unsafe_code)]` ada di `khinne-types`, `khinne-config` (`lib.rs` dan `redact.rs`), `khinne-store`, `khinne-plugin-api`, `khinne-transport`, `khinne-router`, dan `khinne-plugins`. `khinne-macros` dan `khinne-app` tidak memakai atribut ini.
-- Router membungkus future plugin dengan `AssertUnwindSafe(future).catch_unwind()` dan `tokio::time::timeout`. Profil release tetap memakai `panic = "unwind"`.
-- `#[khinne_plugin(...)]` mendaftarkan factory ke `PLUGIN_REGISTRY` lewat `linkme`. Tidak ada pemindaian direktori saat runtime dan tidak ada pemuatan dinamis.
+## Mulai Cepat
 
-## Mulai cepat
-
-### Binary rilis
-
-Pakai checkout repo agar `config.example.toml` dan `locales/` tersedia.
+Jalankan binary rilis dari checkout repo supaya `config.example.toml` dan `locales/` tersedia.
 
 ```sh
-BASE=https://github.com/ImKhinne/khinne-rs/releases/download/v0.1.0
+GH=https://github.com/ImKhinne/khinne-rs
+BASE="$GH/releases/download/v0.1.0"
 curl -LO "$BASE/SHA256SUMS"
 curl -LO "$BASE/khinne-aarch64-unknown-linux-musl"
 sha256sum -c SHA256SUMS --ignore-missing
 chmod +x khinne-aarch64-unknown-linux-musl
-./khinne-aarch64-unknown-linux-musl doctor --config config.example.toml
+./khinne-aarch64-unknown-linux-musl doctor \
+  --config config.example.toml
 ```
 
-Ganti `aarch64-unknown-linux-musl` dengan `x86_64-unknown-linux-musl` di mesin x86_64. Output `doctor` terlihat seperti ini:
+Ganti `aarch64-unknown-linux-musl` dengan `x86_64-unknown-linux-musl` di mesin x86_64. Output `doctor`:
 
 ```text
 [OK  ] config: config.example.toml loaded and validated
@@ -92,36 +84,113 @@ Ganti `aarch64-unknown-linux-musl` dengan `x86_64-unknown-linux-musl` di mesin x
 all checks passed
 ```
 
-### Build dan launcher
+Atau biarkan launcher mengambil rilis yang di-pin, mengecek `SHA256SUMS`, dan menyimpannya di `~/.cache/khinne-rs`:
 
 ```sh
-cargo run -q -p khinne-app -- doctor --config config.example.toml
-cargo run -q -p khinne-app -- pair-qr
-cargo run -q -p khinne-app -- new-plugin tools hello
-KHINNE_BIN=target/debug/khinne node launcher.mjs doctor --config config.example.toml
-cargo test --workspace
-node --test launcher.test.mjs
+node launcher.mjs doctor --config config.example.toml
 ```
 
-`launcher.mjs` hanya menerima `process.platform === 'linux'`. Termux melaporkan `android`, jadi pakai `KHINNE_BIN` di Termux atau jalankan launcher di host Linux. Unduhan pertama membaca rilis ter-pin (default `0.1.0`) dan `SHA256SUMS` dari `https://github.com/ImKhinne/khinne-rs/releases/download/v0.1.0/`, memverifikasi digest, lalu memasang binary di `~/.cache/khinne-rs/<target>/<version>/khinne`.
+Untuk build debug lokal, arahkan launcher ke binary:
 
-## Konfigurasi dan CLI
+```sh
+cargo build -p khinne-app
+KHINNE_BIN=target/debug/khinne node launcher.mjs doctor \
+  --config config.example.toml
+```
 
-`khinne <command> [--config <path>]`
+## Cara Kerja
 
-| Perintah | Fungsi |
+```text
+event -> transport -> router
+      -> dedup -> rate limit -> gates
+      -> plugin (catch_unwind + timeout)
+      -> metrics -> reply
+```
+
+<p align="center"><img src="assets/architecture.svg" alt="arsitektur khinne-rs" width="100%"></p>
+
+- `#![forbid(unsafe_code)]` ada di `khinne-types`, `khinne-config`, `khinne-store`, `khinne-plugin-api`, `khinne-transport`, `khinne-router`, dan `khinne-plugins`. `khinne-macros` dan `khinne-app` tidak memakainya.
+- Profil rilis mempertahankan `panic = "unwind"`; router membungkus future plugin dengan `AssertUnwindSafe(...).catch_unwind()` dan `tokio::time::timeout`.
+- `#[khinne_plugin(...)]` mendaftarkan factory ke `PLUGIN_REGISTRY` lewat `linkme`, tanpa pemindaian runtime dan tanpa dynamic library.
+
+## Termux
+
+Build ARM64 statis jalan native di Termux tanpa `proot-distro`. Salin binary `khinne-aarch64-unknown-linux-musl` dan jalankan dari checkout:
+
+```sh
+chmod +x khinne-aarch64-unknown-linux-musl
+./khinne-aarch64-unknown-linux-musl doctor \
+  --config config.example.toml
+```
+
+Binary ARM64 v0.1.0 berukuran 1.25 MiB dan mencatat 1.1 MB RSS saat `doctor`. `launcher.mjs` mengecek `process.platform === 'linux'`; Termux melaporkan `android`, jadi launcher menolaknya. Pakai `KHINNE_BIN` dengan binary native, atau jalankan launcher di host Linux.
+
+## Struktur
+
+```text
+khinne-rs/
+├── assets/                  architecture.svg, banner.svg
+├── crates/                  9 crate workspace
+├── locales/                 en.toml, id.toml
+├── scripts/                 check-license.mjs
+├── .github/workflows/       release.yml
+├── data/                    .gitkeep (JSON runtime di sini)
+├── docs/ lib/ native/       placeholder .gitkeep
+├── plugin/ src/ test/       placeholder .gitkeep
+├── tests/ vendor/           placeholder .gitkeep
+├── .githooks/               .gitkeep
+├── plugins/        scaffold kosong; output new-plugin
+├── Cargo.toml Cargo.lock
+├── launcher.mjs
+├── config.example.toml
+├── .env.example
+├── LICENSE
+├── THIRD_PARTY_NOTICES.md
+├── README.md
+└── README.id.md
+```
+
+Folder berisi `.gitkeep` cuma kerangka; belum ada kode yang dikirim di sana. `plugins/` dibuat saat `khinne new-plugin` dipakai.
+
+| Crate | Peran |
 | --- | --- |
-| `run` | Jalankan router dan tunggu SIGINT/SIGTERM. |
-| `doctor` | Validasi config, locales, lisensi, notices, store, transport, plugin, memori. |
-| `pair-code <phone>` | Minta kode pairing dari transport aktif. Mock sampai `wa-live` diimplementasikan. |
-| `pair-qr` | Minta payload QR dan render sebagai blok Unicode. |
-| `new-plugin <category> <name>` | Buat kerangka `plugins/<category>/<name>.rs`. |
-| `version`, `help` | Cetak versi atau bantuan. |
+| `khinne-types` | ID bertipe, `IncomingEvent`, `Reply`, `Permission`, `ChatScope`, `Locale`. |
+| `khinne-config` | Load dan validasi TOML ketat, override env, `ConfigWatcher`, redaksi. |
+| `khinne-store` | Trait session/data; adapter in-memory dan JSON; stub SQLite/Turso. |
+| `khinne-plugin-api` | `Ctx`, `I18n`, `PluginMeta`, `Plugin`, `ControlPlane`, registry `linkme`. |
+| `khinne-macros` | Validasi dan registrasi compile-time `#[khinne_plugin(...)]`. |
+| `khinne-transport` | `BotTransport`; `MockTransport`; stub `wa-live`. |
+| `khinne-router` | Dedup, rate limit, gate permission/scope/cooldown/energy, isolasi panic, timeout. |
+| `khinne-plugins` | Plugin core plus `panic-test` opt-in. |
+| `khinne-app` | Binary `khinne`; `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`. |
 
-Path config diambil dari `--config` atau `KHINNE_CONFIG`, default `config.toml`. Direktori locale dari `KHINNE_LOCALES`, default `locales`. Override env skalar: `KHINNE_PREFIX`, `KHINNE_OWNER`, `KHINNE_LOCALE`, `KHINNE_MAINTENANCE`, `KHINNE_MEMORY_GUARD_MB`, `KHINNE_RATE_LIMIT_PER_MIN`, `KHINNE_PLUGIN_TIMEOUT_MS`.
+## Plugin
+
+Build default (`plugins-core`) menautkan lima command:
+
+| Command | Alias | Kategori | Permission |
+| --- | --- | --- | --- |
+| `ping` | `p` | core | user |
+| `menu` | `help`, `m` | core | user |
+| `stats` | `stat` | core | user |
+| `owner` | `ow` | core | owner |
+| `plugin-info` | `pi`, `info` | core | user |
+
+`panic-test` (`pt`, kategori `dev`, permission `owner`) ada di balik fitur `dev-tools` dan sengaja panic untuk membuktikan isolasi:
+
+```sh
+cargo run -p khinne-app --features dev-tools -- \
+  doctor --config config.example.toml
+```
+
+## Konfigurasi
+
+`khinne <command> [--config <path>]`. Path diambil dari `--config`, lalu `KHINNE_CONFIG`, lalu `config.toml`. Locale diambil dari `KHINNE_LOCALES` (default `locales`).
+
+Override env skalar: `KHINNE_PREFIX`, `KHINNE_OWNER` (dipisah koma), `KHINNE_LOCALE`, `KHINNE_MAINTENANCE`, `KHINNE_MEMORY_GUARD_MB`, `KHINNE_RATE_LIMIT_PER_MIN`, `KHINNE_PLUGIN_TIMEOUT_MS`. `.env.example` cuma template; export nilainya di shell karena binary tidak membaca `.env` otomatis.
 
 <details>
-<summary><code>config.example.toml</code></summary>
+<summary>config.example.toml lengkap</summary>
 
 ```toml
 # Khinne runtime configuration. Copy to config.toml and edit locally.
@@ -145,14 +214,27 @@ session_path = "data/session.json"
 
 </details>
 
-## Keamanan dan lisensi
+Variabel launcher: `KHINNE_VERSION` (default `0.1.0`), `KHINNE_REPO` (`ImKhinne/khinne-rs`), `KHINNE_AUTO_UPDATE` (`false`), `KHINNE_CACHE_DIR` (`~/.cache/khinne-rs`), `KHINNE_BIN`, dan `KHINNE_FAST_FAIL_MS` (`1500`).
 
-`launcher.mjs` hanya menerima URL rilis HTTPS dari GitHub. Redirect dibatasi ke `github.com`, `objects.githubusercontent.com`, dan `release-assets.githubusercontent.com`. Entri `SHA256SUMS` harus cocok dengan `<64-hex>  <filename>`, perbandingan digest memakai `crypto.timingSafeEqual`, instalasi atomik (`.tmp` lalu rename), dan binary lama disimpan sebagai `.bak` untuk rollback. `SIGINT` dan `SIGTERM` diteruskan ke child.
+## Build
 
-Variabel launcher: `KHINNE_VERSION` (default `0.1.0`), `KHINNE_AUTO_UPDATE` (`false`), `KHINNE_REPO` (`ImKhinne/khinne-rs`), `KHINNE_CACHE_DIR` (`~/.cache/khinne-rs`), `KHINNE_BIN`, dan `KHINNE_FAST_FAIL_MS` (`1500`).
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+node --check launcher.mjs
+node --test launcher.test.mjs
+```
 
-Lisensi Apache-2.0. Lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+`.github/workflows/release.yml` menjalankan cek di atas, lalu build binary statis `musl` untuk kedua target dengan `musl-gcc`:
+
+```sh
+cargo build --release --locked -p khinne-app \
+  --target x86_64-unknown-linux-musl
+cargo build --release --locked -p khinne-app \
+  --target aarch64-unknown-linux-musl
+```
 
 ---
 
-Ditulis oleh [Khinne (ImKhinne)](https://github.com/ImKhinne) &#183; [Apache-2.0](LICENSE) &#183; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+Ditulis oleh Khinne (ImKhinne) &middot; [Apache-2.0](LICENSE) &middot; [Third-Party Notices](THIRD_PARTY_NOTICES.md)
