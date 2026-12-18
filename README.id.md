@@ -45,15 +45,15 @@
 
 ## Ikhtisar
 
-`khinne-rs` adalah engine bot WhatsApp yang ditulis dari nol oleh Khinne (ImKhinne) dengan lisensi Apache-2.0. Semua command dikompilasi ke satu binary statis `musl` lewat registry compile-time: `aarch64` berukuran 1.25 MiB, `x86_64` 1.42 MiB. Router menjalankan tiap plugin di dalam isolasi panic dan timeout, jadi satu command bermasalah tidak bisa mematikan proses.
+`khinne-rs` adalah engine bot WhatsApp yang ditulis dari nol oleh Khinne (ImKhinne) dengan lisensi Apache-2.0. Semua command dikompilasi ke satu binary statis `musl` lewat registry compile-time. Router menjalankan tiap plugin di dalam isolasi panic dan timeout, jadi satu command bermasalah tidak bisa mematikan proses.
 
-Repo ini tidak pernah menyimpan binary hasil kompilasi. `launcher.mjs` (Node.js 18+, tanpa dependensi npm) mengunduh binary rilis resmi dari GitHub Releases, memverifikasi `SHA256SUMS` lewat HTTPS, memasangnya secara atomik, dan rollback kalau binary baru langsung gagal. Di v0.1.0, core engine, router, plugin, CLI, dan launcher sudah jalan offline; transport `wa-live` serta persistensi SQLite/Turso masih berupa stub terdokumentasi untuk tahap berikutnya.
+Repo ini tidak pernah menyimpan binary hasil kompilasi. `launcher.mjs` (Node.js 18+, tanpa dependensi npm) mengunduh binary rilis resmi dari GitHub Releases, memverifikasi `SHA256SUMS` lewat HTTPS, memasangnya secara atomik, dan rollback kalau binary baru langsung gagal. Di v0.1.0, core engine, router, plugin, CLI, launcher, dan backend store SQLite (WAL, migrasi berversi, cek integritas) sudah jalan; transport `wa-live` dan mirror Turso masih berupa stub eksplisit.
 
 | **Registry Plugin Compile-Time** | **Launcher Tanpa Toolchain** |
 | --- | --- |
 | Plugin ditautkan ke binary lewat `linkme`; tidak ada pemindaian direktori saat runtime dan tidak ada dynamic loading. | `launcher.mjs` memakai Node.js 18+ tanpa dependensi npm untuk mengambil, memverifikasi, dan menjalankan rilis yang di-pin. |
 | **Router Terisolasi Panic** | **Termux ARM64 Native** |
-| Tiap plugin berjalan di bawah `catch_unwind` dan `tokio::time::timeout`, jadi panic atau hang tetap terkurung. | Binary `aarch64-unknown-linux-musl` berukuran 1.25 MiB dan mencatat 1.1 MB RSS saat `doctor`; jalan native di Termux. |
+| Tiap plugin berjalan di bawah `catch_unwind` dan `tokio::time::timeout`, jadi panic atau hang tetap terkurung. | Binary `aarch64-unknown-linux-musl` jalan native di Termux, dan `launcher.mjs` menerima `android` juga `linux`. |
 
 ## Mulai Cepat
 
@@ -78,9 +78,10 @@ Ganti `aarch64-unknown-linux-musl` dengan `x86_64-unknown-linux-musl` di mesin x
 [OK  ] license: Apache-2.0 with Khinne copyright
 [OK  ] notices: THIRD_PARTY_NOTICES.md present
 [OK  ] store: data/khinne.json ready
+[OK  ] sqlite: data/khinne.db ready (schema v1)
 [OK  ] transport: mock: offline mock (wa-live feature off)
 [OK  ] plugins: 5 registered (dev-tools=false)
-[OK  ] memory: 1.1 MB RSS
+[OK  ] memory: 8.1 MB RSS
 all checks passed
 ```
 
@@ -123,7 +124,7 @@ chmod +x khinne-aarch64-unknown-linux-musl
   --config config.example.toml
 ```
 
-Binary ARM64 v0.1.0 berukuran 1.25 MiB dan mencatat 1.1 MB RSS saat `doctor`. `launcher.mjs` mengecek `process.platform === 'linux'`; Termux melaporkan `android`, jadi launcher menolaknya. Pakai `KHINNE_BIN` dengan binary native, atau jalankan launcher di host Linux.
+`launcher.mjs` menerima platform `linux` maupun `android` milik Termux, jadi launcher bisa mengambil dan memverifikasi binary statis langsung di Termux.
 
 ## Struktur
 
@@ -134,7 +135,7 @@ khinne-rs/
 ├── locales/                 en.toml, id.toml
 ├── scripts/                 check-license.mjs
 ├── .github/workflows/       release.yml
-├── data/                    .gitkeep (JSON runtime di sini)
+├── data/                    .gitkeep (JSON dan SQLite runtime di sini)
 ├── docs/ lib/ native/       placeholder .gitkeep
 ├── plugin/ src/ test/       placeholder .gitkeep
 ├── tests/ vendor/           placeholder .gitkeep
@@ -156,10 +157,10 @@ Folder berisi `.gitkeep` cuma kerangka; belum ada kode yang dikirim di sana. `pl
 | --- | --- |
 | `khinne-types` | ID bertipe, `IncomingEvent`, `Reply`, `Permission`, `ChatScope`, `Locale`. |
 | `khinne-config` | Load dan validasi TOML ketat, override env, `ConfigWatcher`, redaksi. |
-| `khinne-store` | Trait session/data; adapter in-memory dan JSON; stub SQLite/Turso. |
+| `khinne-store` | Trait session/data; adapter in-memory, JSON, dan SQLite bundled (WAL, migrasi); stub Turso. |
 | `khinne-plugin-api` | `Ctx`, `I18n`, `PluginMeta`, `Plugin`, `ControlPlane`, registry `linkme`. |
 | `khinne-macros` | Validasi dan registrasi compile-time `#[khinne_plugin(...)]`. |
-| `khinne-transport` | `BotTransport`; `MockTransport`; stub `wa-live`. |
+| `khinne-transport` | `BotTransport`; `MockTransport`; kontrak `wa-live` eksplisit (belum ada upstream teraudit). |
 | `khinne-router` | Dedup, rate limit, gate permission/scope/cooldown/energy, isolasi panic, timeout. |
 | `khinne-plugins` | Plugin core plus `panic-test` opt-in. |
 | `khinne-app` | Binary `khinne`; `run`, `doctor`, `pair-code`, `pair-qr`, `new-plugin`. |
@@ -210,6 +211,7 @@ dedup_capacity = 2048
 [store]
 data_path = "data/khinne.json"
 session_path = "data/session.json"
+db_path = "data/khinne.db"
 ```
 
 </details>

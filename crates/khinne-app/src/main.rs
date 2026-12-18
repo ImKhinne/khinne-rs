@@ -274,6 +274,27 @@ fn doctor(args: &[String]) -> anyhow::Result<()> {
             },
             Err(err) => report(false, "store", format!("cannot prepare data dir: {err}")),
         }
+        let db_parent = Path::new(&config.store.db_path)
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from("."));
+        match std::fs::create_dir_all(&db_parent) {
+            Ok(()) => match khinne_store::SqliteDataStore::open(&config.store.db_path) {
+                Ok(store) => match store.integrity_check() {
+                    Ok(()) => {
+                        let version = store.schema_version().unwrap_or_default();
+                        report(
+                            true,
+                            "sqlite",
+                            format!("{} ready (schema v{version})", config.store.db_path),
+                        );
+                    }
+                    Err(err) => report(false, "sqlite", format!("integrity check failed: {err}")),
+                },
+                Err(err) => report(false, "sqlite", format!("cannot open database: {err}")),
+            },
+            Err(err) => report(false, "sqlite", format!("cannot prepare db dir: {err}")),
+        }
     }
 
     let transport_name = build_transport().name();
@@ -281,7 +302,7 @@ fn doctor(args: &[String]) -> anyhow::Result<()> {
     report(
         false,
         "transport",
-        format!("{transport_name}: upstream API not wired yet"),
+        format!("{transport_name}: no audited upstream adapter linked"),
     );
     #[cfg(not(feature = "wa-live"))]
     report(

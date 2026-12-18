@@ -99,27 +99,61 @@ impl BotTransport for MockTransport {
 
 #[cfg(feature = "wa-live")]
 pub mod wa_live {
-    //! Live adapter stub.
+    //! Live adapter contract, intentionally not linked to an upstream crate.
     //!
-    //! Status: not wired. `wacore`/`whatsapp-rust` publish releases, but their
-    //! public API has not been validated against a pinned version in this
-    //! repository. Wiring them blindly would violate the no-guess rule, so the
-    //! adapter refuses to run until a verified implementation lands.
+    //! Audit 2026-12-18: no pure-Rust WhatsApp Web crate met every requirement
+    //! at once (Apache-2.0-compatible license, maintained, rustls without
+    //! OpenSSL, static musl, workspace MSRV 1.80, session storage through
+    //! `khinne-store`). `whatsapp-rust` 0.9.0 is MIT/rustls/active but needs
+    //! Rust 1.95 and replaces storage with its own `Backend` trait; `wa-rs`
+    //! 0.2.0 is a lightly maintained edition-2024 fork; `soblendwa` 0.2.1
+    //! needs Rust 1.89 and is unproven; `ruwa` 1.0.0 has no reachable repo.
+    //! The module stays explicit and returns `Unavailable` instead of faking
+    //! a connection.
     //!
-    //! Upgrade path: pin the upstream crate in `Cargo.toml`, map its inbound
-    //! events into `khinne_types::IncomingEvent`, implement `BotTransport`,
-    //! then add an integration test that boots against a throwaway number.
+    //! A future backend receives the [`SessionStore`] credentials must be
+    //! persisted into via [`WaLiveTransport::with_session_store`], so wiring
+    //! the transport later does not change this surface.
 
-    use super::{BotTransport, TransportError, TransportFuture};
+    use std::sync::Arc;
+
+    use khinne_store::SessionStore;
     use khinne_types::Reply;
 
-    #[derive(Debug)]
-    pub struct WaLiveTransport;
+    use super::{BotTransport, TransportError, TransportFuture};
+
+    const UNAVAILABLE: &str = "wa-live: no audited upstream adapter is linked";
+
+    pub struct WaLiveTransport {
+        session_store: Option<Arc<dyn SessionStore>>,
+    }
+
+    impl std::fmt::Debug for WaLiveTransport {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.debug_struct("WaLiveTransport")
+                .field("has_session_store", &self.session_store.is_some())
+                .finish()
+        }
+    }
 
     impl WaLiveTransport {
         #[must_use]
         pub fn new() -> Self {
-            Self
+            Self {
+                session_store: None,
+            }
+        }
+
+        /// Attach the durable store a real backend must load/save sessions in.
+        #[must_use]
+        pub fn with_session_store(mut self, store: Arc<dyn SessionStore>) -> Self {
+            self.session_store = Some(store);
+            self
+        }
+
+        #[must_use]
+        pub fn session_store(&self) -> Option<&Arc<dyn SessionStore>> {
+            self.session_store.as_ref()
         }
     }
 
@@ -131,31 +165,19 @@ pub mod wa_live {
 
     impl BotTransport for WaLiveTransport {
         fn name(&self) -> &'static str {
-            "wa-live(stub)"
+            "wa-live(unavailable)"
         }
 
         fn send<'a>(&'a self, _chat: &'a str, _reply: &'a Reply) -> TransportFuture<'a, ()> {
-            Box::pin(async {
-                Err(TransportError::Unavailable(
-                    "wa-live adapter is a verified-stub; upstream API not wired".to_owned(),
-                ))
-            })
+            Box::pin(async { Err(TransportError::Unavailable(UNAVAILABLE.to_owned())) })
         }
 
         fn request_pairing_code<'a>(&'a self, _phone: &'a str) -> TransportFuture<'a, String> {
-            Box::pin(async {
-                Err(TransportError::Unavailable(
-                    "wa-live adapter is a verified-stub; upstream API not wired".to_owned(),
-                ))
-            })
+            Box::pin(async { Err(TransportError::Unavailable(UNAVAILABLE.to_owned())) })
         }
 
         fn request_qr<'a>(&'a self) -> TransportFuture<'a, String> {
-            Box::pin(async {
-                Err(TransportError::Unavailable(
-                    "wa-live adapter is a verified-stub; upstream API not wired".to_owned(),
-                ))
-            })
+            Box::pin(async { Err(TransportError::Unavailable(UNAVAILABLE.to_owned())) })
         }
     }
 }
@@ -180,5 +202,24 @@ mod tests {
         let transport = MockTransport::new();
         assert!(transport.request_pairing_code("62-811").await.is_err());
         assert!(transport.request_pairing_code("62811").await.is_ok());
+    }
+
+    #[cfg(feature = "wa-live")]
+    #[tokio::test]
+    async fn wa_live_contract_accepts_store_and_stays_explicit() {
+        use std::sync::Arc;
+
+        let store = Arc::new(khinne_store::InMemorySessionStore::new());
+        let transport = wa_live::WaLiveTransport::new().with_session_store(store);
+        assert!(transport.session_store().is_some());
+        assert_eq!(transport.name(), "wa-live(unavailable)");
+        assert!(matches!(
+            transport.request_qr().await,
+            Err(TransportError::Unavailable(_))
+        ));
+        assert!(matches!(
+            transport.send("chat", &Reply::text("hi")).await,
+            Err(TransportError::Unavailable(_))
+        ));
     }
 }

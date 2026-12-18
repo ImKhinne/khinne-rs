@@ -9,7 +9,13 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+      - "assets/**"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "assets/**"
   workflow_dispatch:
 
 concurrency:
@@ -23,13 +29,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      # actions/checkout@v4 is the current widely used stable major.
-      - uses: actions/checkout@v4
-      # actions/setup-node@v4 matches the launcher's Node 18+ baseline and is
-      # the current stable major of the official Node setup action.
-      - uses: actions/setup-node@v4
+      # actions/checkout@v7.0.1 runs on Node 24 (verified 2026-12-18).
+      - uses: actions/checkout@v7.0.1
+      # actions/setup-node@v7.2.0 runs on Node 24; the launcher stays Node 18+.
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "20"
+          node-version: "24"
       # dtolnay/rust-toolchain tracks the official stable channel; it is the
       # de-facto standard Rust toolchain action and needs no pinned rustup script.
       - uses: dtolnay/rust-toolchain@stable
@@ -45,6 +50,8 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Rust clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Rust check (wa-live feature)
+        run: cargo check --locked -p khinne-app --features wa-live
       - name: Rust tests
         run: cargo test --workspace --locked
 
@@ -66,13 +73,16 @@ jobs:
             # natively, avoiding cross-linker fragility for fully static musl.
             runner: ubuntu-24.04-arm
     env:
-      # musl-gcc drives static musl linking for the active matrix target.
+      # musl-gcc drives static musl linking and compiles bundled SQLite (C)
+      # for the active matrix target; both runners are native to their arch.
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+      CC_x86_64_unknown_linux_musl: musl-gcc
+      CC_aarch64_unknown_linux_musl: musl-gcc
     steps:
-      - uses: actions/checkout@v4
-      # musl-tools is the Ubuntu-packaged musl C toolchain; no third-party
-      # cross-compiler download is required on either native runner.
+      - uses: actions/checkout@v7.0.1
+      # musl-tools supplies musl-gcc for both the bundled SQLite C build and
+      # static linking; no third-party cross-compiler download is required.
       - name: Install musl toolchain
         run: |
           sudo apt-get update
@@ -91,19 +101,19 @@ jobs:
           cp "target/${{ matrix.target }}/release/khinne" "dist/$asset"
           chmod 0755 "dist/$asset"
           (cd dist && sha256sum "$asset" > "SHA256SUMS.${{ matrix.target }}")
-      - name: Smoke test x86_64 release binary
-        if: matrix.target == 'x86_64-unknown-linux-musl'
+      - name: Smoke test release binary
         shell: bash
         run: |
           set -euo pipefail
-          bin="dist/khinne-x86_64-unknown-linux-musl"
+          bin="dist/khinne-${{ matrix.target }}"
           test -x "$bin"
           out="$("$bin" doctor --config config.example.toml)"
           printf '%s\n' "$out"
           # Guard against linkme plugin registration silently breaking under musl + LTO.
           printf '%s\n' "$out" | grep -Eq '^\[OK  \] plugins: [1-9][0-9]* registered'
-      # actions/upload-artifact@v4 is the current stable major.
-      - uses: actions/upload-artifact@v4
+          printf '%s\n' "$out" | grep -Eq '^\[OK  \] sqlite: .* ready \(schema v[1-9][0-9]*\)'
+      # actions/upload-artifact@v7.0.2 runs on Node 24 (verified 2026-12-18).
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: khinne-${{ matrix.target }}
           path: |
@@ -120,8 +130,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      # actions/download-artifact@v4 is the current stable major matching upload-artifact@v4.
-      - uses: actions/download-artifact@v4
+      # actions/download-artifact@v8.0.2 runs on Node 24 (verified 2026-12-18).
+      - uses: actions/download-artifact@v8.0.2
         with:
           path: dist
           merge-multiple: true

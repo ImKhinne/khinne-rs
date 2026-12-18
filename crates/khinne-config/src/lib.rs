@@ -84,6 +84,7 @@ impl Default for LimitsConfig {
 pub struct StoreConfig {
     pub data_path: String,
     pub session_path: String,
+    pub db_path: String,
 }
 
 impl Default for StoreConfig {
@@ -91,6 +92,7 @@ impl Default for StoreConfig {
         Self {
             data_path: "data/khinne.json".to_owned(),
             session_path: "data/session.json".to_owned(),
+            db_path: "data/khinne.db".to_owned(),
         }
     }
 }
@@ -209,7 +211,10 @@ impl Config {
                 "limits.dedup_capacity must be between 16 and 1000000".to_owned(),
             ));
         }
-        if self.store.data_path.trim().is_empty() || self.store.session_path.trim().is_empty() {
+        if self.store.data_path.trim().is_empty()
+            || self.store.session_path.trim().is_empty()
+            || self.store.db_path.trim().is_empty()
+        {
             return Err(ConfigError::Invalid(
                 "store paths must not be empty".to_owned(),
             ));
@@ -344,6 +349,12 @@ mod tests {
         config.bot.owner = vec!["628111222333".to_owned()];
         assert!(config.is_owner("+62 811-1222-333"));
         assert!(!config.is_owner("628000000000"));
+    }
+
+    #[test]
+    fn rejects_empty_store_paths() {
+        let err = parse("[store]\ndb_path = \"\"\n").unwrap_err();
+        assert!(err.to_string().contains("store paths"));
     }
 
     #[test]
