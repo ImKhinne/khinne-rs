@@ -15,3 +15,4 @@ dedup_capacity = 2048
 [store]
 data_path = "data/khinne.json"
 session_path = "data/session.json"
+db_path = "data/khinne.db"

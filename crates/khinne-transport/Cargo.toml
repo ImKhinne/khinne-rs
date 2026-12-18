@@ -10,11 +10,12 @@ description = "Transport abstraction and offline mock adapter for Khinne."
 
 [features]
 default = []
-# Live WhatsApp transport. Off by default: the upstream Rust adapter API has
-# not been verified against a pinned release, so only a documented stub ships.
-wa-live = []
+# Live WhatsApp transport. Off by default: no upstream Rust adapter has passed
+# the license/MSRV/musl audit yet, so only the explicit contract ships.
+wa-live = ["dep:khinne-store"]
 
 [dependencies]
+khinne-store = { workspace = true, optional = true }
 khinne-types.workspace = true
 thiserror.workspace = true
 

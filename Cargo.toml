@@ -36,6 +36,9 @@ linkme = "0.3.40"
 proc-macro2 = "1.0.107"
 qrcode = { version = "0.15.0", default-features = false }
 quote = "1.0.47"
+# 0.32.1 is the newest rusqlite release predating the 1.80 MSRV raise; the
+# `bundled` feature compiles SQLite from source for static musl linking.
+rusqlite = { version = "0.32.1", default-features = false, features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 syn = { version = "2.0", features = ["full"] }

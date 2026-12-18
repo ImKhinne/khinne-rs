@@ -55,9 +55,10 @@ const ALLOWED_REDIRECT_HOSTS = new Set([
 const SHA256_HEX_RE = /^[0-9a-fA-F]{64}$/;
 
 export function resolveTarget(platform = process.platform, arch = process.arch) {
-  if (platform !== 'linux') {
+  // Termux reports process.platform === 'android' and runs the same static musl binary.
+  if (platform !== 'linux' && platform !== 'android') {
     throw new Error(
-      `unsupported platform "${platform}": khinne-rs publishes static Linux musl binaries only`,
+      `unsupported platform "${platform}": khinne-rs publishes static Linux/Android (Termux) musl binaries only`,
     );
   }
   const target = TARGETS[arch];

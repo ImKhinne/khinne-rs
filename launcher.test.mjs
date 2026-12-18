@@ -97,10 +97,12 @@ function releaseFetchMock({ sums, payload }) {
   return fetchImpl;
 }
 
-test('resolveTarget maps Linux x64 and arm64, rejects unsupported platforms/arches', () => {
+test('resolveTarget maps Linux x64 and arm64, accepts Termux android, rejects others', () => {
   assert.equal(resolveTarget('linux', 'x64'), TARGET_X64);
   assert.equal(resolveTarget('linux', 'arm64'), TARGET_ARM64);
+  assert.equal(resolveTarget('android', 'arm64'), TARGET_ARM64);
   assert.throws(() => resolveTarget('linux', 'ia32'), /unsupported architecture "ia32"/);
+  assert.throws(() => resolveTarget('android', 'ia32'), /unsupported architecture "ia32"/);
   assert.throws(() => resolveTarget('darwin', 'arm64'), /unsupported platform "darwin"/);
   assert.throws(() => resolveTarget('win32', 'x64'), /unsupported platform "win32"/);
 });
