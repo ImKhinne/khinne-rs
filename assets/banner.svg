@@ -1,50 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
   <title id="title">khinne-rs</title>
-  <desc id="desc">khinne-rs clean-room Rust Multi-Device WhatsApp bot engine by Khinne (ImKhinne), Apache-2.0.</desc>
+  <desc id="desc">khinne-rs: clean-room Rust Multi-Device WhatsApp bot engine by Khinne (ImKhinne), Apache-2.0.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#020c1b"/>
-      <stop offset="0.65" stop-color="#04162b"/>
-      <stop offset="1" stop-color="#020c1b"/>
-    </linearGradient>
-    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00b4d8"/>
-      <stop offset="1" stop-color="#0077b6"/>
+      <stop offset="1" stop-color="#06182c"/>
     </linearGradient>
     <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#0077b6" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#00b4d8" stop-opacity="0.12"/>
+      <stop offset="0" stop-color="#0077b6" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#00b4d8" stop-opacity="0.08"/>
     </linearGradient>
     <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00b4d8" stop-opacity="0.25"/>
-      <stop offset="1" stop-color="#0077b6" stop-opacity="0.45"/>
+      <stop offset="0" stop-color="#00b4d8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0077b6" stop-opacity="0.30"/>
     </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#0077b6" stroke-opacity="0.16" stroke-width="1"/>
-    </pattern>
   </defs>
 
-  <rect width="1200" height="320" fill="url(#bg)"/>
-  <rect width="1200" height="320" fill="url(#grid)"/>
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="10" fill="url(#bg)" stroke="#12304f"/>
 
   <g fill="none" stroke-linecap="round">
-    <path d="M0 246 C 140 214, 260 278, 420 246 C 580 214, 700 278, 860 246 C 1000 218, 1090 262, 1200 240" stroke="url(#waveA)" stroke-width="3"/>
-    <path d="M0 268 C 160 240, 300 296, 460 266 C 620 236, 760 300, 920 268 C 1040 244, 1120 282, 1200 262" stroke="url(#waveB)" stroke-width="2"/>
-    <path d="M0 288 C 180 264, 320 312, 500 286 C 680 260, 820 316, 1000 290 C 1080 278, 1150 292, 1200 284" stroke="url(#waveA)" stroke-width="2"/>
+    <path d="M0 292 C 150 282, 260 302, 420 292 C 580 282, 700 302, 860 292 C 1000 282, 1100 300, 1200 292" stroke="url(#waveA)" stroke-width="2"/>
+    <path d="M0 304 C 180 294, 300 314, 480 304 C 660 294, 780 314, 960 304 C 1060 296, 1140 310, 1200 304" stroke="url(#waveB)" stroke-width="2"/>
+    <path d="M0 314 C 200 306, 340 318, 520 314 C 700 308, 840 318, 1020 314 C 1100 310, 1160 318, 1200 314" stroke="url(#waveA)" stroke-width="2"/>
   </g>
 
-  <g>
-    <rect x="64" y="78" width="8" height="8" fill="#00b4d8"/>
-    <text x="86" y="89" fill="#00b4d8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" letter-spacing="3">APACHE-2.0  /  STATIC MUSL  /  CLEAN-ROOM RUST</text>
-  </g>
+  <text x="64" y="70" fill="#00b4d8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="2.2">APACHE-2.0  &#183;  STATIC MUSL  &#183;  CLEAN-ROOM RUST</text>
 
-  <text x="64" y="176" fill="#0077b6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="92" font-weight="700" letter-spacing="-2">khinne-rs</text>
-  <text x="66" y="174" fill="url(#titleGrad)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="92" font-weight="700" letter-spacing="-2">khinne-rs</text>
+  <rect x="64" y="104" width="4" height="48" rx="2" fill="#00b4d8"/>
+  <text x="84" y="152" fill="#e6f1ff" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="88" font-weight="700" letter-spacing="-2">khinne-rs</text>
 
-  <text x="66" y="216" fill="#cfe9f5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="20">Compile-time plugins. Panic-isolated router. Offline-testable transport.</text>
+  <text x="84" y="200" fill="#9bb6d3" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="24">Compile-time plugins. Panic-isolated router. Offline-testable core.</text>
 
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">
-    <text x="66" y="252" fill="#00b4d8" font-size="16" letter-spacing="1">by Khinne (ImKhinne)</text>
-    <text x="1134" y="252" fill="#0077b6" font-size="14" text-anchor="end" letter-spacing="2">Multi-Device WhatsApp bot engine</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" fill="#7fa0c2">
+    <text x="84" y="248">Author: Khinne (ImKhinne)</text>
+    <text x="1136" y="248" text-anchor="end">Multi-Device WhatsApp bot engine</text>
   </g>
 </svg>
